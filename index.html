@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <!--
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  HỆ THỐNG QUẢN LÝ TRUNG TÂM DẠY HỌC - OFFLINE                ║
+    ║  File: index.html                                             ║
+    ║  Phiên bản: 1.0.0                                            ║
+    ║  Ngày tạo: 12/01/2026                                        ║
+    ║  Tác giả: AI Assistant cho Admin Fz                          ║
+    ║                                                               ║
+    ║  MÔ TẢ:                                                       ║
+    ║  - File HTML chính chứa cấu trúc giao diện                   ║
+    ║  - Liên kết với styles.css (giao diện)                       ║
+    ║  - Liên kết với app.js (logic xử lý)                         ║
+    ║                                                               ║
+    ║  CÁCH SỬ DỤNG:                                                ║
+    ║  1. Đặt 3 file (index.html, styles.css, app.js) cùng thư mục ║
+    ║  2. Mở index.html bằng Chrome hoặc Edge                      ║
+    ║  3. Đăng nhập với tài khoản mặc định: admin / admin123       ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Hệ thống Quản lý Trung tâm Dạy học</title>
+
+    <!-- 
+    ┌─────────────────────────────────────────────────────────────┐
+    │  LIÊN KẾT CSS - Giao diện                                   │
+    │  File styles.css chứa toàn bộ định dạng giao diện          │
+    └─────────────────────────────────────────────────────────────┘
+    -->
+    <link rel="stylesheet" href="styles.css">
+
+    <!-- 
+    ┌─────────────────────────────────────────────────────────────┐
+    │  THƯ VIỆN BÊN NGOÀI (CDN)                                   │
+    │  - Chart.js: Vẽ biểu đồ thống kê                           │
+    │  - SheetJS: Xuất file Excel                                 │
+    │  - jsPDF: Xuất file PDF                                     │
+    │  - FullCalendar: Hiển thị lịch học                         │
+    └─────────────────────────────────────────────────────────────┘
+    -->
+    <!-- Chart.js - Biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+    <!-- SheetJS - Export Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+    <!-- jsPDF - Export PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+
+    <!-- FullCalendar - Lịch học -->
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+</head>
+
+<body>
+    <!-- 
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  PHẦN 1: MÀN HÌNH ĐĂNG NHẬP                                  ║
+    ║  - Hiển thị khi chưa đăng nhập                               ║
+    ║  - Ẩn đi sau khi đăng nhập thành công                        ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <div id="loginScreen" class="login-screen">
+        <div class="login-container">
+            <div class="login-card">
+                <!-- Logo và tiêu đề -->
+                <div class="login-header">
+                    <div class="login-logo">🎓</div>
+                    <h1 class="login-title">TRUNG TÂM DẠY HỌC</h1>
+                    <p class="login-subtitle">Hệ thống quản lý học viên</p>
+                </div>
+
+                <!-- Form đăng nhập -->
+                <form id="loginForm" class="login-form">
+                    <!-- Thông báo lỗi (ẩn mặc định) -->
+                    <div id="loginError" class="login-error" style="display: none;">
+                        <span class="error-icon">⚠️</span>
+                        <span class="error-message"></span>
+                    </div>
+
+                    <!-- Tên đăng nhập -->
+                    <div class="form-group">
+                        <label for="username">
+                            <span class="label-icon">👤</span>
+                            Tên đăng nhập
+                        </label>
+                        <input type="text" id="username" name="username" placeholder="Nhập tên đăng nhập"
+                            autocomplete="username" required>
+                    </div>
+
+                    <!-- Mật khẩu -->
+                    <div class="form-group">
+                        <label for="password">
+                            <span class="label-icon">🔒</span>
+                            Mật khẩu
+                        </label>
+                        <div class="password-input-wrapper">
+                            <input type="password" id="password" name="password" placeholder="Nhập mật khẩu"
+                                autocomplete="current-password" required>
+                            <button type="button" class="toggle-password" onclick="togglePasswordVisibility()">
+                                👁️
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Ghi nhớ đăng nhập -->
+                    <div class="form-group remember-me">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rememberMe">
+                            <span class="checkmark"></span>
+                            Ghi nhớ đăng nhập
+                        </label>
+                    </div>
+
+                    <!-- Nút đăng nhập -->
+                    <button type="submit" class="btn-login">
+                        <span class="btn-text">Đăng nhập</span>
+                        <span class="btn-loading" style="display: none;">
+                            <span class="spinner"></span>
+                            Đang xử lý...
+                        </span>
+                    </button>
+                </form>
+
+                <!-- Thông tin tài khoản mặc định -->
+                <div class="login-footer">
+                    <p class="default-account">
+                        <strong>Tài khoản mặc định:</strong><br>
+                        👤 admin / 🔑 admin123
+                    </p>
+                    <p class="version-info">
+                        Phiên bản 1.0.0 | Offline Mode
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  PHẦN 2: GIAO DIỆN CHÍNH (ẨN KHI CHƯA ĐĂNG NHẬP)            ║
+    ║  - Sidebar menu bên trái                                     ║
+    ║  - Header với thông tin user                                 ║
+    ║  - Vùng nội dung chính                                       ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <div id="mainApp" class="main-app" style="display: none;">
+
+        <!-- 
+        ┌─────────────────────────────────────────────────────────────┐
+        │  SIDEBAR - Menu điều hướng bên trái                        │
+        └─────────────────────────────────────────────────────────────┘
+        -->
+        <aside id="sidebar" class="sidebar">
+            <!-- Header sidebar -->
+            <div class="sidebar-header">
+                <div class="sidebar-logo">
+                    <span class="logo-icon">🎓</span>
+                    <span class="logo-text">Trung tâm Dạy học</span>
+                </div>
+                <button id="sidebarToggle" class="sidebar-toggle" title="Thu gọn menu">
+                    ☰
+                </button>
+            </div>
+
+            <!-- Menu chính -->
+            <nav class="sidebar-nav">
+                <!-- ═══ TỔNG QUAN ═══ -->
+                <div class="nav-section">
+                    <div class="nav-section-title">📊 TỔNG QUAN</div>
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="#" class="nav-item active" data-page="dashboard">
+                                <span class="nav-icon">📊</span>
+                                <span class="nav-text">Dashboard</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ═══ QUẢN LÝ CƠ BẢN ═══ -->
+                <div class="nav-section">
+                    <div class="nav-section-title">📚 QUẢN LÝ CƠ BẢN</div>
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="#" class="nav-item" data-page="students">
+                                <span class="nav-icon">👨‍🎓</span>
+                                <span class="nav-text">Học viên</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="parents">
+                                <span class="nav-icon">👨‍👩‍👧</span>
+                                <span class="nav-text">Phụ huynh</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="teachers">
+                                <span class="nav-icon">👨‍🏫</span>
+                                <span class="nav-text">Giáo viên</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="classes">
+                                <span class="nav-icon">🏫</span>
+                                <span class="nav-text">Lớp học</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="subjects">
+                                <span class="nav-icon">📚</span>
+                                <span class="nav-text">Môn học</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="rooms">
+                                <span class="nav-icon">🚪</span>
+                                <span class="nav-text">Phòng học</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ═══ NGHIỆP VỤ ═══ -->
+                <div class="nav-section">
+                    <div class="nav-section-title">⚙️ NGHIỆP VỤ</div>
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="#" class="nav-item" data-page="enrollments">
+                                <span class="nav-icon">📝</span>
+                                <span class="nav-text">Đăng ký học</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="attendance">
+                                <span class="nav-icon">✅</span>
+                                <span class="nav-text">Điểm danh</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="makeup">
+                                <span class="nav-icon">🔄</span>
+                                <span class="nav-text">Học bù</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="tuition">
+                                <span class="nav-icon">💰</span>
+                                <span class="nav-text">Học phí</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="payments">
+                                <span class="nav-icon">💳</span>
+                                <span class="nav-text">Thanh toán</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="evaluations">
+                                <span class="nav-icon">📊</span>
+                                <span class="nav-text">Đánh giá</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="promotions">
+                                <span class="nav-icon">🎁</span>
+                                <span class="nav-text">Khuyến mãi</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ═══ BÁO CÁO ═══ -->
+                <div class="nav-section">
+                    <div class="nav-section-title">📈 BÁO CÁO</div>
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="#" class="nav-item" data-page="reports">
+                                <span class="nav-icon">📊</span>
+                                <span class="nav-text">Báo cáo học tập</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="contact-book">
+                                <span class="nav-icon">💬</span>
+                                <span class="nav-text">Sổ liên lạc</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="statistics">
+                                <span class="nav-icon">📈</span>
+                                <span class="nav-text">Thống kê</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- ═══ HỆ THỐNG ═══ -->
+                <div class="nav-section">
+                    <div class="nav-section-title">🔧 HỆ THỐNG</div>
+                    <ul class="nav-menu">
+                        <li>
+                            <a href="#" class="nav-item" data-page="users">
+                                <span class="nav-icon">👤</span>
+                                <span class="nav-text">Người dùng & Phân quyền</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="backup">
+                                <span class="nav-icon">💾</span>
+                                <span class="nav-text">Backup/Restore</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="settings">
+                                <span class="nav-icon">⚙️</span>
+                                <span class="nav-text">Cài đặt</span>
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="nav-item" data-page="center-info">
+                                <span class="nav-icon">ℹ️</span>
+                                <span class="nav-text">Thông tin TT</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </nav>
+
+            <!-- Footer sidebar - Nút đăng xuất -->
+            <div class="sidebar-footer">
+                <button id="btnLogout" class="btn-logout">
+                    <span class="logout-icon">🚪</span>
+                    <span class="logout-text">Đăng xuất</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- 
+        ┌─────────────────────────────────────────────────────────────┐
+        │  MAIN CONTENT - Vùng nội dung chính                        │
+        └─────────────────────────────────────────────────────────────┘
+        -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-left">
+                    <!-- Nút toggle menu (mobile) -->
+                    <button id="menuToggle" class="menu-toggle">☰</button>
+                    <!-- Tiêu đề trang -->
+                    <h1 id="pageTitle" class="page-title">Dashboard</h1>
+                </div>
+
+                <div class="header-right">
+                    <!-- Ngày giờ -->
+                    <div class="header-datetime">
+                        <span id="currentDateTime"></span>
+                    </div>
+
+                    <!-- Thông tin user -->
+                    <div class="user-dropdown">
+                        <button class="user-btn">
+                            <span class="user-avatar">👤</span>
+                            <span class="user-info">
+                                <span id="currentUserName" class="user-name">Admin</span>
+                                <span id="currentUserRole" class="user-role">Quản trị viên</span>
+                            </span>
+                            <span class="dropdown-arrow">▼</span>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="#" class="dropdown-item" onclick="showChangePassword()">
+                                🔐 Đổi mật khẩu
+                            </a>
+                            <a href="#" class="dropdown-item" onclick="showProfile()">
+                                👤 Thông tin cá nhân
+                            </a>
+                            <hr class="dropdown-divider">
+                            <a href="#" class="dropdown-item" onclick="logout()">
+                                🚪 Đăng xuất
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Content Area - Nội dung trang sẽ được load vào đây -->
+            <div id="contentArea" class="content-area">
+                <!-- Nội dung sẽ được JavaScript render vào đây -->
+                <div class="loading-screen">
+                    <div class="loading-spinner"></div>
+                    <p>Đang tải...</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- 
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  PHẦN 3: MODAL CONTAINER                                     ║
+    ║  - Chứa các popup/modal của hệ thống                         ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <div id="modalContainer" class="modal-container"></div>
+
+    <!-- 
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  PHẦN 4: TOAST NOTIFICATION                                  ║
+    ║  - Hiển thị thông báo góc màn hình                          ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <!-- 
+    ╔══════════════════════════════════════════════════════════════╗
+    ║  PHẦN 5: LIÊN KẾT JAVASCRIPT                                 ║
+    ║  File app.js chứa toàn bộ logic xử lý                       ║
+    ╚══════════════════════════════════════════════════════════════╝
+    -->
+    <script src="app.js"></script>
+</body>
+
+</html>
